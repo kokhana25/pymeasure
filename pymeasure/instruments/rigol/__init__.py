@@ -23,3 +23,4 @@
 #
 
 from .rigol_dg800 import DG800
+from .rigol_ds1054z import DS1054Z
