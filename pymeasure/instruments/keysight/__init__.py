@@ -25,6 +25,7 @@
 from .keysight33250A import Keysight33250A
 from .keysight81160A import Keysight81160A
 from .keysightDSOX1102G import KeysightDSOX1102G
+from .keysightMSOX4024A import KeysightMSOX4024A
 from .keysightE3631A import KeysightE3631A
 from .keysightE36312A import KeysightE36312A
 from .keysightN5767A import KeysightN5767A
