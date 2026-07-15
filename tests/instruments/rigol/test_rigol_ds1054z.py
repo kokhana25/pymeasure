@@ -22,6 +22,8 @@
 # THE SOFTWARE.
 #
 
+import warnings
+
 import numpy as np
 
 from pymeasure.test import expected_protocol
@@ -80,3 +82,45 @@ def test_waveform_data_parses_header_of_arbitrary_digit_length():
 
     expected = [i / 10 for i in range(10, 35)]
     assert values == expected
+
+
+def test_current_configuration_no_future_warning():
+    """bwlimit/coupling map non-numeric SCPI strings ("OFF"/"20M", "AC"/"DC"/"GND"),
+    so they need cast=str -- otherwise Instrument.control's default cast=float fails
+    on every read and raises FutureWarning (soon a hard error)."""
+    with expected_protocol(
+        DS1054Z,
+        [
+            (b":CHANnel3:BWLimit?", b"OFF"),
+            (b":CHANnel3:COUPling?", b"DC"),
+            (b":CHANnel3:DISPlay?", b"1"),
+            (b":CHANnel3:INVert?", b"0"),
+            (b":CHANnel3:OFFSet?", b"-1.5"),
+            (b":CHANnel3:PROBe?", b"10.0"),
+            (b":CHANnel3:RANGe?", b"6.0"),
+            (b":CHANnel3:SCALe?", b"0.75"),
+        ],
+    ) as inst:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            config = inst.ch3.current_configuration
+
+    assert config == {
+        "CHAN": 3, "BWL": "OFF", "COUP": "DC", "DISP": True, "INV": False,
+        "OFFS": -1.5, "PROB": 10.0, "RANG": 6.0, "SCAL": 0.75, "IMP": "1MOhm",
+    }
+
+
+def test_label_strips_quotes():
+    """label's getter previously returned the raw quoted SCPI string (e.g. '"CH1"')
+    instead of the stripped label, because get_process_list is only invoked for
+    multi-token responses -- a single quoted label takes the get_process branch."""
+    with expected_protocol(
+        DS1054Z,
+        [(b":CHANnel1:LABel?", b'"CH1"')],
+    ) as inst:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            label = inst.ch1.label
+
+    assert label == "CH1"

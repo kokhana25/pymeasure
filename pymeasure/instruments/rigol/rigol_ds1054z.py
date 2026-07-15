@@ -44,7 +44,8 @@ class Channel:
         """A boolean parameter that toggles the 20 MHz internal low-pass filter.""",
         validator=strict_discrete_set,
         values={True: "20M", False: "OFF"},
-        map_values=True
+        map_values=True,
+        cast=str,
     )
 
     coupling = Instrument.control(
@@ -53,7 +54,8 @@ class Channel:
         (ground). Note: "gnd" replaces the "lfr" option available on Keysight scopes.""",
         validator=strict_discrete_set,
         values={"ac": "AC", "dc": "DC", "gnd": "GND"},
-        map_values=True
+        map_values=True,
+        cast=str,
     )
 
     display = Instrument.control(
@@ -75,7 +77,8 @@ class Channel:
     label = Instrument.control(
         "LABel?", 'LABel "%s"',
         """A string to label the channel. Labels with more than 4 characters are truncated.""",
-        get_process_list=lambda v: str(v[1:-1])
+        cast=str,
+        get_process=lambda v: str(v[1:-1]),
     )
 
     offset = Instrument.control(
@@ -254,7 +257,8 @@ class DS1054Z(SCPIUnknownMixin, Instrument):
         Note: "window" mode is not supported on the DS1054Z.""",
         validator=strict_discrete_set,
         values={"main": "MAIN", "xy": "XY", "roll": "ROLL"},
-        map_values=True
+        map_values=True,
+        cast=str,
     )
 
     timebase_offset = Instrument.control(
@@ -288,7 +292,8 @@ class DS1054Z(SCPIUnknownMixin, Instrument):
         "hresolution", or "peak".""",
         validator=strict_discrete_set,
         values={"normal": "NORM", "average": "AVER", "hresolution": "HRES", "peak": "PEAK"},
-        map_values=True
+        map_values=True,
+        cast=str,
     )
 
     def run(self):
@@ -338,7 +343,8 @@ class DS1054Z(SCPIUnknownMixin, Instrument):
         """A string parameter for the trigger sweep mode: "auto", "normal", or "single".""",
         validator=strict_discrete_set,
         values={"auto": "AUTO", "normal": "NORM", "single": "SING"},
-        map_values=True
+        map_values=True,
+        cast=str,
     )
 
     trigger_source = Instrument.control(
@@ -351,7 +357,8 @@ class DS1054Z(SCPIUnknownMixin, Instrument):
             "channel3": "CHAN3", "channel4": "CHAN4",
             "ext": "EXT", "acline": "ACL",
         },
-        map_values=True
+        map_values=True,
+        cast=str,
     )
 
     trigger_slope = Instrument.control(
@@ -360,7 +367,8 @@ class DS1054Z(SCPIUnknownMixin, Instrument):
         or "either" (rise and fall).""",
         validator=strict_discrete_set,
         values={"positive": "POS", "negative": "NEG", "either": "RFAL"},
-        map_values=True
+        map_values=True,
+        cast=str,
     )
 
     trigger_level = Instrument.control(
@@ -378,7 +386,8 @@ class DS1054Z(SCPIUnknownMixin, Instrument):
         In normal mode, up to 1200 points are available.""",
         validator=strict_discrete_set,
         values={"normal": "NORM", "maximum": "MAX", "raw": "RAW"},
-        map_values=True
+        map_values=True,
+        cast=str,
     )
 
     waveform_points = Instrument.control(
@@ -398,7 +407,8 @@ class DS1054Z(SCPIUnknownMixin, Instrument):
             "channel3": "CHAN3", "channel4": "CHAN4",
             "math": "MATH",
         },
-        map_values=True
+        map_values=True,
+        cast=str,
     )
 
     waveform_format = Instrument.control(
@@ -407,7 +417,8 @@ class DS1054Z(SCPIUnknownMixin, Instrument):
         Words are transmitted big-endian by default.""",
         validator=strict_discrete_set,
         values={"ascii": "ASC", "word": "WORD", "byte": "BYTE"},
-        map_values=True
+        map_values=True,
+        cast=str,
     )
 
     @property

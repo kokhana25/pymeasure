@@ -96,3 +96,38 @@ def test_download_data_stops_acquisition_first():
 
     assert list(data) == [1.0, 2.0, 3.0]
     assert preamble["points"] == 3
+
+
+def test_current_configuration_no_future_warning():
+    """coupling/impedance map non-numeric SCPI strings ("AC"/"DC"/"LFR",
+    "ONEM"/"FIFT"), so they need cast=str -- otherwise Instrument.control's
+    default cast=float fails on every read and raises FutureWarning."""
+    with expected_protocol(
+        KeysightMSOX4024A,
+        [
+            (b":channel3:COUPling?", b"DC"),
+            (b":channel3:IMPedance?", b"ONEM"),
+        ],
+    ) as inst:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            coupling = inst.ch3.coupling
+            impedance = inst.ch3.impedance
+
+    assert coupling == "dc"
+    assert impedance == "onemeg"
+
+
+def test_label_strips_quotes():
+    """label's getter previously returned the raw quoted SCPI string (e.g. '"CH1"')
+    instead of the stripped label, because get_process_list is only invoked for
+    multi-token responses -- a single quoted label takes the get_process branch."""
+    with expected_protocol(
+        KeysightMSOX4024A,
+        [(b":channel1:LABel?", b'"CH1"')],
+    ) as inst:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            label = inst.ch1.label
+
+    assert label == "CH1"

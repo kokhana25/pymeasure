@@ -52,7 +52,8 @@ class Channel:
         (low-frequency reject).""",
         validator=strict_discrete_set,
         values={"ac": "AC", "dc": "DC", "lfr": "LFR"},
-        map_values=True
+        map_values=True,
+        cast=str,
     )
 
     display = Instrument.control(
@@ -68,7 +69,8 @@ class Channel:
         """A string parameter that sets the input impedance: "onemeg" (1 MΩ) or "fifty" (50 Ω).""",
         validator=strict_discrete_set,
         values={"onemeg": "ONEM", "fifty": "FIFT"},
-        map_values=True
+        map_values=True,
+        cast=str,
     )
 
     invert = Instrument.control(
@@ -83,7 +85,8 @@ class Channel:
         "LABel?", 'LABel "%s"',
         """A string to label the channel. Labels with more than 10 characters are truncated.
         Lower-case characters are converted to upper case.""",
-        get_process_list=lambda v: str(v[1:-1])
+        cast=str,
+        get_process=lambda v: str(v[1:-1]),
     )
 
     offset = Instrument.control(
@@ -283,7 +286,8 @@ class KeysightMSOX4024A(SCPIUnknownMixin, Instrument):
         """A string parameter for the timebase mode: "main", "window", "xy", or "roll".""",
         validator=strict_discrete_set,
         values={"main": "MAIN", "window": "WIND", "xy": "XY", "roll": "ROLL"},
-        map_values=True
+        map_values=True,
+        cast=str,
     )
 
     timebase_offset = Instrument.control(
@@ -312,7 +316,8 @@ class KeysightMSOX4024A(SCPIUnknownMixin, Instrument):
         "hresolution", or "peak".""",
         validator=strict_discrete_set,
         values={"normal": "NORM", "average": "AVER", "hresolution": "HRES", "peak": "PEAK"},
-        map_values=True
+        map_values=True,
+        cast=str,
     )
 
     acquisition_mode = Instrument.control(
@@ -320,7 +325,8 @@ class KeysightMSOX4024A(SCPIUnknownMixin, Instrument):
         """A string parameter for the acquisition mode: "realtime" or "segmented".""",
         validator=strict_discrete_set,
         values={"realtime": "RTIM", "segmented": "SEGM"},
-        map_values=True
+        map_values=True,
+        cast=str,
     )
 
     def run(self):
@@ -389,7 +395,8 @@ class KeysightMSOX4024A(SCPIUnknownMixin, Instrument):
         """A string parameter for the trigger sweep mode: "auto", "normal", or "single".""",
         validator=strict_discrete_set,
         values={"auto": "AUTO", "normal": "NORM", "single": "SING"},
-        map_values=True
+        map_values=True,
+        cast=str,
     )
 
     trigger_source = Instrument.control(
@@ -402,7 +409,8 @@ class KeysightMSOX4024A(SCPIUnknownMixin, Instrument):
             "channel3": "CHAN3", "channel4": "CHAN4",
             "ext": "EXT", "line": "LINE",
         },
-        map_values=True
+        map_values=True,
+        cast=str,
     )
 
     trigger_slope = Instrument.control(
@@ -411,7 +419,8 @@ class KeysightMSOX4024A(SCPIUnknownMixin, Instrument):
         or "either".""",
         validator=strict_discrete_set,
         values={"positive": "POS", "negative": "NEG", "either": "EITH"},
-        map_values=True
+        map_values=True,
+        cast=str,
     )
 
     trigger_level = Instrument.control(
@@ -429,7 +438,8 @@ class KeysightMSOX4024A(SCPIUnknownMixin, Instrument):
          method. Can be "normal", "maximum", or "raw".""",
         validator=strict_discrete_set,
         values={"normal": "NORM", "maximum": "MAX", "raw": "RAW"},
-        map_values=True
+        map_values=True,
+        cast=str,
     )
 
     waveform_points = Instrument.control(
@@ -448,7 +458,8 @@ class KeysightMSOX4024A(SCPIUnknownMixin, Instrument):
         validator=strict_discrete_set,
         values={"channel1": "CHAN1", "channel2": "CHAN2", "channel3": "CHAN3", "channel4": "CHAN4", "function": "FUNC", "fft": "FFT",
                 "wmemory1": "WMEM1", "wmemory2": "WMEM2", "wmemory3": "WMEM3", "wmemory4": "WMEM4", "ext": "EXT"},
-        map_values=True
+        map_values=True,
+        cast=str,
     )
     waveform_format = Instrument.control(
         ":waveform:format?", ":waveform:format %s",
@@ -456,7 +467,8 @@ class KeysightMSOX4024A(SCPIUnknownMixin, Instrument):
         Words are transmitted big-endian by default.""",
         validator=strict_discrete_set,
         values={"ascii": "ASC", "word": "WORD", "byte": "BYTE"},
-        map_values=True
+        map_values=True,
+        cast=str,
     )
 
     @property
