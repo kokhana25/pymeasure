@@ -480,12 +480,14 @@ class KeysightMSOX4024A(SCPIUnknownMixin, Instrument):
     def waveform_data(self):
         """Read the ASCII waveform data as a list of float sample values."""
         self.waveform_format = "ascii"
-
-        data = self.values(":waveform:data?")
-        # Strip header from first data element
-        data[0] = float(data[0][10:])
-
-        return data
+        self.write(":waveform:data?")
+        raw = self.read()
+        # Strip the IEEE-488.2 definite-length block header, e.g. "#800013957":
+        # '#' + 1 digit giving the length of the byte-count field + that many digits.
+        if raw.startswith("#"):
+            n_digits = int(raw[1])
+            raw = raw[2 + n_digits:]
+        return [float(x) for x in raw.strip().split(",") if x.strip()]
 
     ################
     # System Setup #
@@ -607,6 +609,7 @@ class KeysightMSOX4024A(SCPIUnknownMixin, Instrument):
             format.
         """
         # TODO: Consider downloading from multiple sources at the same time.
+        self.stop()
         self.waveform_source = source
         self.waveform_points_mode = "normal"
         self.waveform_points = points

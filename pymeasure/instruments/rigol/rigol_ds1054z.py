@@ -166,24 +166,20 @@ class Channel:
         - "RANG": vertical range (float)
         - "SCAL": vertical scale (float)
         - "UNIT": unit (str)
+        - "IMP": input impedance - always 1MOhm 
         """
-        ch_setup_raw = self.instrument.ask(f":CHANnel{self.number}?").strip("\n")
-        # Format: :CHAN1:BWL OFF;COUP DC;DISP 1;INV 0;OFFS +0.00;PROB +10;RANG +8.00;SCAL +1.00;UNIT VOLT;VERN 0
-        ch_setup_splitted = ch_setup_raw[7:].split(";")
-        ch_setup_dict = dict(map(lambda v: v.split(" ", 1), ch_setup_splitted))
-        ch_setup_dict["CHAN"] = int(ch_setup_raw[5])
-
-        to_str = ["COUP", "UNIT", "BWL"]
-        to_bool = ["DISP", "INV"]
-        to_float = ["OFFS", "PROB", "RANG", "SCAL"]
-        for key in list(ch_setup_dict.keys()):
-            if key in to_str:
-                ch_setup_dict[key] = str(ch_setup_dict[key])
-            elif key in to_bool:
-                ch_setup_dict[key] = (ch_setup_dict[key] == "1")
-            elif key in to_float:
-                ch_setup_dict[key] = float(ch_setup_dict[key])
-        return ch_setup_dict
+        return {
+            "CHAN": self.number,
+            "BWL": "20M" if self.bwlimit else "OFF", 
+            "COUP": self.coupling.upper(), 
+            "DISP": self.display, 
+            "INV": self.invert, 
+            "OFFS": self.offset, 
+            "PROB": self.probe_attenuation, 
+            "RANG": self.range, 
+            "SCAL": self.scale, 
+            "IMP": "1MOhm",
+        }
 
 
 class DS1054Z(SCPIUnknownMixin, Instrument):
@@ -436,12 +432,19 @@ class DS1054Z(SCPIUnknownMixin, Instrument):
         """Read the ASCII waveform data as a list of float sample values."""
         self.waveform_format = "ascii"
         time.sleep(1.0)
+        # Flush any leftover bytes in the buffer before sending the command
+        # (stray bytes from a prior query otherwise get prepended to this response)
+        try:
+            self.adapter.connection.clear()
+        except Exception:
+            pass
         self.write(":WAVeform:DATA?")
         time.sleep(1.0)
         raw = self.read()
         # Strip TMC block header from first element if present (e.g. "#8000001200")
         if raw.startswith("#"):
-            raw = raw[10:]
+            n_digits = int(raw[1])
+            raw = raw[2 + n_digits:]
         return [float(x) for x in raw.strip().split(",") if x.strip()]
 
     ################
@@ -568,6 +571,7 @@ class DS1054Z(SCPIUnknownMixin, Instrument):
         :return data_ndarray, waveform_preamble_dict: see waveform_preamble property for
             dict format.
         """
+        self.write(":STOP")
         self.waveform_source = source
         self.waveform_points_mode = "normal"
         self.waveform_points = points
