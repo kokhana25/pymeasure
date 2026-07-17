@@ -33,6 +33,15 @@ log = logging.getLogger(__name__)
 log.addHandler(logging.NullHandler())
 
 
+def _round_to_sig_figs(values, sig_figs=5):
+    """Round each value in an array to the given number of significant figures."""
+    values = np.asarray(values, dtype=float)
+    with np.errstate(divide="ignore"):
+        magnitude = np.where(values != 0, np.floor(np.log10(np.abs(values))), 0)
+    factor = 10 ** (sig_figs - 1 - magnitude)
+    return np.round(values * factor) / factor
+
+
 class Channel:
     """Implementation of a Keysight MSOX4024A Oscilloscope analog channel."""
 
@@ -628,9 +637,9 @@ class KeysightMSOX4024A(SCPIUnknownMixin, Instrument):
 
         preamble = self.waveform_preamble
         data_bytes = self.waveform_data
-        return np.array(data_bytes), preamble
+        return _round_to_sig_figs(data_bytes), preamble
 
-    def save_csv(self, data, preamble, filename = None, path = None): 
+    def save_csv(self, data, preamble, filename = None, path = None):
         """Download waveform data from the given source and save it as a CSV file
         with "time" and "voltage" columns.
 
@@ -648,18 +657,20 @@ class KeysightMSOX4024A(SCPIUnknownMixin, Instrument):
         """
         
         time_axis = ((np.arange(len(data)) - preamble["xreference"]) * preamble["xincrement"] + preamble["xorigin"])
+        time_axis = _round_to_sig_figs(time_axis)
+        data = _round_to_sig_figs(data)
 
         if path is None:
             path = os.path.join(os.path.expanduser("~"), "KEYSIGHT_Captures")
         os.makedirs(path, exist_ok = True)
 
-        if filename is None: 
+        if filename is None:
             filename = f"waveform_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
 
         filepath = os.path.join(path, f"{filename}.csv")
 
         csv_data = np.column_stack((time_axis, data))
-        np.savetxt(filepath, csv_data, delimiter = ",", header="time, voltage", comments="")
+        np.savetxt(filepath, csv_data, delimiter = ",", header="time, voltage", comments="", fmt="%.5g")
 
         print(f"Saved: {filepath}")
         return filepath
