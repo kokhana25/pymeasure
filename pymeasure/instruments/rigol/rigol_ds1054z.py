@@ -590,6 +590,41 @@ class DS1054Z(SCPIUnknownMixin, Instrument):
         preamble = self.waveform_preamble
         data_bytes = self.waveform_data
         return np.array(data_bytes), preamble
+    
+    def save_csv(self, data, preamble, filename = None, path = None):
+        """Data downloaded as np array from the given source saved as a csv file
+        with "time" and "voltage" columns. 
+        
+        CSV files are saved to ~/RIGOL_Captures/ by default. That folder is 
+        created automatically if it does not exist yet. 
+        
+        :param source: measurement source, see download_data()
+        :param points: number of points to acquire, see download_data()
+        : param filename: Name for the saved file without the .csv extension. 
+            If not specified, a timestamp is used automatically. 
+        : param path: Override the save folder. 
+            If not specified, defaults to ~/RIGOL_Captures/. 
+            
+        :return: path to the saved CSV file. 
+        """
+
+        time_axis = ((np.arange(len(data)) - preamble["xreference"]) * preamble["xincrement"] + preamble["xorigin"])
+
+        if path is None:
+            path = os.path.join(os.path.expanduser("~"), "RIGOL_Captures")
+        os.makedirs(path, exist_ok = True)
+
+        if filename is None:
+            filename = f"waveform_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+
+        filepath = os.path.join(path, f"{filename}.csv")
+
+        csv_data = np.column_stack((time_axis, data))
+        np.savetxt(filepath, csv_data, delimiter = ",", header = "time, voltage", comments = "")
+
+        print(f"Saved: {filepath}")
+        return filepath
+
 
     def _timebase(self):
         """Read timebase setup and return as a dict."""
